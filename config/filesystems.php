@@ -67,10 +67,12 @@ return [
             'url' => env('R2_URL'),
             'endpoint' => env('R2_ENDPOINT', 'https://'.env('R2_ACCOUNT_ID').'.r2.cloudflarestorage.com'),
             'use_path_style_endpoint' => env('R2_USE_PATH_STYLE_ENDPOINT', false),
+            // Prefixo do site dentro do bucket (ex.: "sistemaghpu"). O `root`
+            // é aplicado pelo adapter S3 em TODAS as operações (exists, get,
+            // put, delete e url). Sem ele o app procura os arquivos na raiz do
+            // bucket, mas os objetos ficam em <R2_ROOT>/<path> → 404.
+            'root' => env('R2_ROOT', ''),
             'throw' => false,
-            // Prefixo do site dentro do bucket (ex.: "fecampea"). Usado por
-            // storage_prefix() em app/Helpers/funcoesGlobais.php. Sem barra.
-            'site_prefix' => env('R2_ROOT', ''),
         ],
 
     ],

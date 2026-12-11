@@ -3,7 +3,7 @@
         <div class="bg-white p-4 rounded shadow-lg max-w-md w-full space-y-8">
             <div>
                 @if($config && $config->logo)
-                    <img class="mx-auto h-20 w-auto" src="{{ asset('storage/' . $config->logo) }}" alt="Logo">
+                    <img class="mx-auto h-20 w-auto" src="{{ $config->getlogo() }}" alt="Logo">
                 @endif
                 <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
                     Esqueci minha senha

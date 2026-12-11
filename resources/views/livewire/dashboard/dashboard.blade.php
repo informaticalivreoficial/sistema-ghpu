@@ -198,9 +198,7 @@
 
                             <!-- AVATAR -->
                             <img
-                                src="{{ $ocorrencia->user->avatar
-                                    ? asset('storage/'.$ocorrencia->user->avatar)
-                                    : asset('theme/images/image.jpg') }}"
+                                src="{{ $ocorrencia->user->avatarUrl() }}"
                                 class="h-10 w-10 flex-shrink-0 rounded-full object-cover ring-2 ring-white shadow"
                                 alt="{{ $ocorrencia->user->name }}"
                             >

@@ -113,8 +113,8 @@ class Companies extends Component
         }
 
         $logoPath = $company->logo;
-        if ($logoPath && Storage::disk('public')->exists($logoPath)) {
-            Storage::disk('public')->delete($logoPath);
+        if ($logoPath && Storage::disk()->exists($logoPath)) {
+            Storage::disk()->delete($logoPath);
         }
 
         $company->delete();

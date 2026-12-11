@@ -5,15 +5,15 @@ namespace App\Models;
 use App\Support\Cropper;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Notifications\Notifiable;
 
 class Post extends Model
 {
     use HasFactory, Notifiable;
 
-    protected $table = 'posts'; 
+    protected $table = 'posts';
 
     protected $fillable = [
         'user_id',
@@ -25,29 +25,29 @@ class Post extends Model
         'views',
         'category',
         'highlight',
-        'cat_pai',        
+        'cat_pai',
         'status',
         'menu',
         'thumb_caption',
-        'publish_at'
+        'publish_at',
     ];
 
     protected $casts = [
-        //'publish_at' => 'datetime',
+        // 'publish_at' => 'datetime',
         'status' => 'boolean',
         'coments' => 'boolean',
     ];
 
     /**
      * Boot do model - executado automaticamente
-    */
+     */
     protected static function boot()
     {
         parent::boot();
 
         // Antes de salvar (criar ou atualizar)
         static::saving(function ($post) {
-            if (empty($post->slug) && !empty($post->title)) {
+            if (empty($post->slug) && ! empty($post->title)) {
                 $post->slug = $post->generateUniqueSlug($post->title);
             }
         });
@@ -55,7 +55,7 @@ class Post extends Model
 
     /**
      * Gera um slug único
-    */
+     */
     public function generateUniqueSlug($title)
     {
         $slug = Str::slug($title);
@@ -64,9 +64,9 @@ class Post extends Model
 
         // Verifica se já existe, excluindo o próprio post em caso de edição
         while (static::where('slug', $slug)
-                    ->where('id', '!=', $this->id ?? 0)
-                    ->exists()) {
-            $slug = $originalSlug . '-' . $counter;
+            ->where('id', '!=', $this->id ?? 0)
+            ->exists()) {
+            $slug = $originalSlug.'-'.$counter;
             $counter++;
         }
 
@@ -75,10 +75,10 @@ class Post extends Model
 
     /**
      * Método manual para atualizar o slug (se necessário)
-    */
+     */
     public function updateSlug()
     {
-        if (!empty($this->title)) {
+        if (! empty($this->title)) {
             $this->slug = $this->generateUniqueSlug($this->title);
             $this->save();
         }
@@ -89,25 +89,25 @@ class Post extends Model
         static::deleting(function ($post) {
             // Deleta imagens físicas e registros relacionados
             foreach ($post->images as $image) {
-                if ($image->path && Storage::disk('public')->exists($image->path)) {
-                    Storage::disk('public')->delete($image->path);
+                if ($image->path && Storage::disk()->exists($image->path)) {
+                    Storage::disk()->delete($image->path);
                 }
                 $image->delete();
             }
 
             // Deleta a pasta inteira do imóvel no storage
-            Storage::disk('public')->deleteDirectory("posts/{$post->id}");
+            Storage::disk()->deleteDirectory("posts/{$post->id}");
         });
     }
 
     /**
      * Scopes
-    */
+     */
     public function scopePostson($query)
     {
         return $query->where('status', 1);
     }
-    
+
     public function scopePostsoff($query)
     {
         return $query->where('status', 0);
@@ -115,12 +115,12 @@ class Post extends Model
 
     /**
      * Relacionamentos
-    */
+     */
     public function user()
     {
         return $this->belongsTo(User::class);
     }
-    
+
     public function category()
     {
         return $this->hasOne(CatPost::class, 'id', 'category');
@@ -130,12 +130,12 @@ class Post extends Model
     {
         return $this->hasOne(CatPost::class, 'id', 'category');
     }
-    
+
     public function userObject()
     {
         return $this->hasOne(User::class, 'id', 'category');
     }
-    
+
     public function images()
     {
         return $this->hasMany(PostGb::class, 'post', 'id')->orderBy('cover', 'ASC');
@@ -144,12 +144,11 @@ class Post extends Model
     public function countimages()
     {
         return $this->hasMany(PostGb::class, 'post', 'id')->count();
-    }    
+    }
 
     /**
      * Accerssors and Mutators
      */
-
     public function getContentWebAttribute()
     {
         return Str::words($this->content, '20', ' ...');
@@ -161,13 +160,13 @@ class Post extends Model
         $cover = $images->where('cover', 1)->first(['path']) ??
                 $images->first(['path']);
 
-        if (!$cover || empty($cover->path)) {
+        if (! $cover || empty($cover->path)) {
             return asset('theme/images/image.jpg');
         }
 
         return Storage::url($cover->path);
-        //return \App\Support\ImageService::makeThumb($cover->path, 720, 480);
-    }  
+        // return \App\Support\ImageService::makeThumb($cover->path, 720, 480);
+    }
 
     public function nocover()
     {
@@ -177,13 +176,13 @@ class Post extends Model
         $cover = $images->where('cover', 1)->first(['path'])
             ?? $images->first(['path']);
 
-        if (empty($cover['path']) || !Storage::disk()->exists($cover['path'])) {
+        if (empty($cover['path']) || ! Storage::disk()->exists($cover['path'])) {
             return asset('theme/images/image.jpg');
         }
-        
+
         return Storage::url($cover['path']);
     }
-        
+
     // public function cover()
     // {
     //     $images = $this->images();
@@ -218,7 +217,7 @@ class Post extends Model
 
     //     return Storage::url($cover['path']);
     // }
-    
+
     public function setStatusAttribute($value)
     {
         $this->attributes['status'] = ($value == '1' ? 1 : 0);
@@ -228,26 +227,28 @@ class Post extends Model
     {
         $this->attributes['menu'] = ($value == '1' ? 1 : 0);
     }
-    
+
     public function setPublishAtAttribute($value)
     {
-        $this->attributes['publish_at'] = (!empty($value) ? $this->convertStringToDate($value) : null);
+        $this->attributes['publish_at'] = (! empty($value) ? $this->convertStringToDate($value) : null);
     }
-    
+
     public function getPublishAtAttribute($value)
     {
         if (empty($value)) {
             return null;
         }
+
         return date('d/m/Y', strtotime($value));
     }
-    
+
     private function convertStringToDate(?string $param)
     {
         if (empty($param)) {
             return null;
         }
-        list($day, $month, $year) = explode('/', $param);
-        return (new \DateTime($year . '-' . $month . '-' . $day))->format('Y-m-d');
+        [$day, $month, $year] = explode('/', $param);
+
+        return (new \DateTime($year.'-'.$month.'-'.$day))->format('Y-m-d');
     }
 }

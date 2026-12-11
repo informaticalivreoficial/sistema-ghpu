@@ -58,24 +58,44 @@ class Company extends Model
     public function getlogo()
     {
         try {
-            // O upload da logo salva no disco 'public' (ver CompanyForm), então a
-            // verificação precisa ser no mesmo disco — nunca no disco default.
-            if (empty($this->logo) || ! Storage::disk('public')->exists($this->logo)) {
+            // O upload da logo salva no disco default (R2) — ver CompanyForm.
+            if (empty($this->logo) || ! Storage::disk()->exists($this->logo)) {
                 return asset('theme/images/image.jpg');
             }
 
-            return Storage::disk('public')->url($this->logo);
+            return Storage::url($this->logo);
         } catch (\Throwable $e) {
             // Nunca derruba a página por causa da imagem (ex.: disco default
-            // mal configurado no ambiente → chamava Storage::disk() e dava 500).
+            // mal configurado no ambiente).
             return asset('theme/images/image.jpg');
         }
     }
 
     public function logoPathForPdf(): string
     {
-        if ($this->logo && file_exists(storage_path('app/public/'.$this->logo))) {
-            return storage_path('app/public/'.$this->logo);
+        if (! empty($this->logo)) {
+            try {
+                // O logo vive no R2. O dompdf precisa de um caminho local, então
+                // baixamos uma cópia para o disco local (cache por md5 do path).
+                $disk = Storage::disk();
+                if ($disk->exists($this->logo)) {
+                    $local = Storage::disk('local');
+                    $temp = 'temp/pdf/'.md5($this->logo).'.'.pathinfo($this->logo, PATHINFO_EXTENSION);
+
+                    if (! $local->exists($temp)) {
+                        $local->put($temp, $disk->get($this->logo));
+                    }
+
+                    return $local->path($temp);
+                }
+            } catch (\Throwable $e) {
+                // Cai nos fallbacks abaixo.
+            }
+
+            // Compatibilidade com logos antigas salvas no disco local.
+            if (file_exists(storage_path('app/public/'.$this->logo))) {
+                return storage_path('app/public/'.$this->logo);
+            }
         }
 
         return public_path('theme/images/image.jpg');

@@ -2,16 +2,14 @@
 
 namespace App\Livewire\Dashboard\Users;
 
-use App\Http\Requests\Admin\UserRequest;
 use App\Models\Company;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
-use Livewire\Attributes\Title;
-use Livewire\Component;
-use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Livewire\Component;
+use Livewire\WithFileUploads;
 
 class Form extends Component
 {
@@ -22,37 +20,85 @@ class Form extends Component
     public $userId;
 
     public $foto; // Propriedade para armazenar a foto temporariamente
+
     public $fotoUrl; // Propriedade para armazenar o caminho da foto após o upload
 
     public $roles;
+
     public array $roleLabels = [
         'super-admin' => 'Super Administrador',
-        'admin'       => 'Administrador',
-        'manager'     => 'Gerente',
-        'employee'    => 'Colaborador',
+        'admin' => 'Administrador',
+        'manager' => 'Gerente',
+        'employee' => 'Colaborador',
     ];
+
     public $roleSelected = '';
 
     public $company_id;
-    public $companies = [];  
-    public $gender;    
 
-    //Informations about
-    public $name, $cargo, $birthday, $naturalness, $civil_status, $avatar, $information;    
-    
-    //Documents
-    public $cpf, $rg, $rg_expedition;
+    public $companies = [];
 
-    //Address
-    public $zipcode = '', $street, $neighborhood, $city, $state, $complement, $number;
+    public $gender;
 
-    //Contact
-    public $phone, $cell_phone, $whatsapp, $email, $additional_email, $telegram;
+    // Informations about
+    public $name;
 
-    //Social
-    public $facebook, $instagram, $linkedin;
+    public $cargo;
+
+    public $birthday;
+
+    public $naturalness;
+
+    public $civil_status;
+
+    public $avatar;
+
+    public $information;
+
+    // Documents
+    public $cpf;
+
+    public $rg;
+
+    public $rg_expedition;
+
+    // Address
+    public $zipcode = '';
+
+    public $street;
+
+    public $neighborhood;
+
+    public $city;
+
+    public $state;
+
+    public $complement;
+
+    public $number;
+
+    // Contact
+    public $phone;
+
+    public $cell_phone;
+
+    public $whatsapp;
+
+    public $email;
+
+    public $additional_email;
+
+    public $telegram;
+
+    // Social
+    public $facebook;
+
+    public $instagram;
+
+    public $linkedin;
 
     public $code;
+
     public $code_confirmation;
 
     public $errorMessage;
@@ -85,8 +131,8 @@ class Form extends Component
             'name' => 'required|min:3|max:191',
             'gender' => 'required|in:masculino,feminino',
             'civil_status' => 'required|in:casado,separado,solteiro,divorciado,viuvo',
-            'email' => 'required|email|unique:users,email,' . $this->userId,
-            'cpf' => 'required|cpf|unique:users,cpf,' . $this->userId,
+            'email' => 'required|email|unique:users,email,'.$this->userId,
+            'cpf' => 'required|cpf|unique:users,cpf,'.$this->userId,
             'cell_phone' => 'required',
             'birthday' => 'required|date_format:d/m/Y',
             'information' => 'nullable|string|max:2000',
@@ -170,7 +216,7 @@ class Form extends Component
 
             // 📸 Upload da foto (se existir)
             if ($this->foto) {
-                $validated['avatar'] = $this->foto->store('user', 'public');
+                $validated['avatar'] = $this->foto->store('user');
             }
 
             $password = $this->roleSelected !== 'employee'
@@ -184,25 +230,25 @@ class Form extends Component
 
             // 📦 Merge dos campos extras
             $data = array_merge($validated, [
-                'cargo'            => $this->cargo,
-                'password'         => $password,
-                'naturalness'      => $this->naturalness,
-                'rg'               => $this->rg,
-                'rg_expedition'    => $this->rg_expedition,
-                'phone'            => $this->phone,
-                'whatsapp'         => $this->whatsapp,
+                'cargo' => $this->cargo,
+                'password' => $password,
+                'naturalness' => $this->naturalness,
+                'rg' => $this->rg,
+                'rg_expedition' => $this->rg_expedition,
+                'phone' => $this->phone,
+                'whatsapp' => $this->whatsapp,
                 'additional_email' => $this->additional_email,
-                'telegram'         => $this->telegram,
-                'number'           => $this->number,
-                'zipcode'          => $this->zipcode,
-                'street'           => $this->street,
-                'neighborhood'     => $this->neighborhood,
-                'city'             => $this->city,
-                'state'            => $this->state,
-                'complement'       => $this->complement,
-                'facebook'         => $this->facebook,
-                'instagram'        => $this->instagram,
-                'linkedin'         => $this->linkedin,
+                'telegram' => $this->telegram,
+                'number' => $this->number,
+                'zipcode' => $this->zipcode,
+                'street' => $this->street,
+                'neighborhood' => $this->neighborhood,
+                'city' => $this->city,
+                'state' => $this->state,
+                'complement' => $this->complement,
+                'facebook' => $this->facebook,
+                'instagram' => $this->instagram,
+                'linkedin' => $this->linkedin,
                 'information' => $this->information,
             ]);
 
@@ -232,78 +278,78 @@ class Form extends Component
     }
 
     public function update()
-    {    
+    {
         try {
-            
+
             $validated = $this->validate($this->rulesUpdate());
-        
+
             $user = User::findOrFail($this->userId);
 
-            //$this->authorize('update', $user);
+            // $this->authorize('update', $user);
 
             if ($this->foto) {
-                if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
-                    Storage::disk('public')->delete($user->avatar);
+                if ($user->avatar && Storage::disk()->exists($user->avatar)) {
+                    Storage::disk()->delete($user->avatar);
                 }
 
-                $validated['avatar'] = $this->foto->store('user', 'public');
+                $validated['avatar'] = $this->foto->store('user');
             }
 
-            if (!auth()->user()->hasAnyRole(['super-admin','admin'])) {
+            if (! auth()->user()->hasAnyRole(['super-admin', 'admin'])) {
                 unset($validated['company_id']);
             }
 
             $data = array_merge($validated, [
-                'cargo'            => $this->cargo,
-                'naturalness'      => $this->naturalness,
-                'rg'               => $this->rg,
-                'rg_expedition'    => $this->rg_expedition,
-                'phone'            => $this->phone,
-                'whatsapp'         => $this->whatsapp,
+                'cargo' => $this->cargo,
+                'naturalness' => $this->naturalness,
+                'rg' => $this->rg,
+                'rg_expedition' => $this->rg_expedition,
+                'phone' => $this->phone,
+                'whatsapp' => $this->whatsapp,
                 'additional_email' => $this->additional_email,
-                'telegram'         => $this->telegram,
-                'number'           => $this->number,
-                'zipcode'          => $this->zipcode,
-                'street'           => $this->street,
-                'neighborhood'     => $this->neighborhood,
-                'city'             => $this->city,
-                'state'            => $this->state,
-                'complement'       => $this->complement,
-                'facebook'         => $this->facebook,
-                'instagram'        => $this->instagram,
-                'linkedin'         => $this->linkedin,
-                'information'      => $this->information,
+                'telegram' => $this->telegram,
+                'number' => $this->number,
+                'zipcode' => $this->zipcode,
+                'street' => $this->street,
+                'neighborhood' => $this->neighborhood,
+                'city' => $this->city,
+                'state' => $this->state,
+                'complement' => $this->complement,
+                'facebook' => $this->facebook,
+                'instagram' => $this->instagram,
+                'linkedin' => $this->linkedin,
+                'information' => $this->information,
             ]);
-            
+
             $user->update($data);
             $user->syncRoles([$this->roleSelected]);
 
             $this->reset(['code', 'code_confirmation', 'foto']);
             $this->dispatch('user-atualizado');
         } catch (\Illuminate\Validation\ValidationException $e) {
-            
-            $this->dispatch('toast', 
-                type: 'error', 
+
+            $this->dispatch('toast',
+                type: 'error',
                 message: $e->validator->errors()->first()
             );
             throw $e;
-        }    
-    }   
+        }
+    }
 
     public function updatedZipcode(string $value)
-    {        
+    {
         $this->zipcode = preg_replace('/[^0-9]/', '', $value);
 
-        if(strlen($this->zipcode) === 8){
-            $response = Http::get("https://viacep.com.br/ws/{$this->zipcode}/json/")->json();            
-            if(!isset($response['erro'])){                
+        if (strlen($this->zipcode) === 8) {
+            $response = Http::get("https://viacep.com.br/ws/{$this->zipcode}/json/")->json();
+            if (! isset($response['erro'])) {
                 $this->street = $response['logradouro'] ?? '';
                 $this->neighborhood = $response['bairro'] ?? '';
                 $this->state = $response['uf'] ?? '';
                 $this->city = $response['localidade'] ?? '';
-                $this->complement = $response['complemento'] ?? '';      
-            }else{                
-                $this->addError('zipcode', 'CEP não encontrado.'); 
+                $this->complement = $response['complemento'] ?? '';
+            } else {
+                $this->addError('zipcode', 'CEP não encontrado.');
             }
         }
     }
@@ -329,5 +375,4 @@ class Form extends Component
             $this->password_confirmation = null;
         }
     }
-
 }

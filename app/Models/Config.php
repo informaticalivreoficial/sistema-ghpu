@@ -84,12 +84,12 @@ class Config extends Model
     public function getlogoadmin()
     {
         try {
-            // Uploads da Settings usam o disco 'public' — nunca o disco default.
-            if (empty($this->logo_admin) || ! Storage::disk('public')->exists($this->logo_admin)) {
+            // Os uploads da Settings vão para o disco default (R2).
+            if (empty($this->logo_admin) || ! Storage::disk()->exists($this->logo_admin)) {
                 return asset('theme/images/image.jpg');
             }
 
-            return Storage::disk('public')->url($this->logo_admin);
+            return Storage::url($this->logo_admin);
         } catch (\Throwable $e) {
             return asset('theme/images/image.jpg');
         }

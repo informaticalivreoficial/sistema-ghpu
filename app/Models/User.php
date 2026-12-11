@@ -11,10 +11,10 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable, HasRoles;
+    use HasApiTokens, HasFactory, HasRoles, Notifiable;
 
     protected $fillable = [
-        'name', 'cargo', 'company_id', 'password', 'remember_token', 
+        'name', 'cargo', 'company_id', 'password', 'remember_token',
         'gender',
         'cpf',
         'rg',
@@ -22,22 +22,22 @@ class User extends Authenticatable
         'birthday',
         'naturalness',
         'civil_status',
-        'avatar',  
-        //Address      
+        'avatar',
+        // Address
         'zipcode', 'street', 'number', 'complement', 'neighborhood', 'state', 'city',
-        //Contact
+        // Contact
         'phone', 'cell_phone', 'whatsapp', 'telegram', 'email', 'additional_email',
-        //Social
+        // Social
         'facebook', 'twitter', 'instagram', 'linkedin',
         'status',
-        'information'
+        'information',
     ];
-    
+
     protected static function booted()
     {
         static::deleting(function ($user) {
-            if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
-                Storage::disk('public')->delete($user->avatar);
+            if ($user->avatar && Storage::disk()->exists($user->avatar)) {
+                Storage::disk()->delete($user->avatar);
             }
         });
     }
@@ -84,7 +84,7 @@ class User extends Authenticatable
 
     /**
      * Relacionamentos
-    */
+     */
     public function company()
     {
         return $this->belongsTo(Company::class);
@@ -125,11 +125,9 @@ class User extends Authenticatable
             ->count();
     }
 
-    
-
     /**
      * Scopes
-    */
+     */
     public function scopeAvailable($query)
     {
         return $query->where('status', 1);
@@ -142,19 +140,19 @@ class User extends Authenticatable
 
     /**
      * Accerssors and Mutators
-    */
+     */
     public function avatarUrl(): string
     {
         // 1️⃣ Se tem foto do usuário
-        if ($this->avatar && Storage::disk('public')->exists($this->avatar)) {
+        if ($this->avatar && Storage::disk()->exists($this->avatar)) {
             return Storage::url($this->avatar);
         }
 
         // 2️⃣ Fallback por gênero
         return match ($this->gender) {
             'feminino', 'F' => asset('theme/images/avatar3.png'),
-            'masculino', 'M'   => asset('theme/images/avatar5.png'),
-            default       => asset('theme/images/image.jpg'),
+            'masculino', 'M' => asset('theme/images/avatar5.png'),
+            default => asset('theme/images/image.jpg'),
         };
     }
 
@@ -165,41 +163,43 @@ class User extends Authenticatable
 
     public function setCellPhoneAttribute($value)
     {
-        $this->attributes['cell_phone'] = (!empty($value) ? $this->clearField($value) : null);
+        $this->attributes['cell_phone'] = (! empty($value) ? $this->clearField($value) : null);
     }
-    
+
     public function getCellPhoneAttribute($value)
     {
         if (empty($value)) {
             return null;
         }
-        return  
-            substr($value, 0, 0) . '(' .
-            substr($value, 0, 2) . ') ' .
-            substr($value, 2, 5) . '-' .
-            substr($value, 7, 4) ;
+
+        return
+            substr($value, 0, 0).'('.
+            substr($value, 0, 2).') '.
+            substr($value, 2, 5).'-'.
+            substr($value, 7, 4);
     }
 
     public function setWhatsappAttribute($value)
     {
-        $this->attributes['whatsapp'] = (!empty($value) ? $this->clearField($value) : null);
+        $this->attributes['whatsapp'] = (! empty($value) ? $this->clearField($value) : null);
     }
-    
+
     public function getWhatsappAttribute($value)
     {
         if (empty($value)) {
             return null;
         }
-        return  
-            substr($value, 0, 0) . '(' .
-            substr($value, 0, 2) . ') ' .
-            substr($value, 2, 5) . '-' .
-            substr($value, 7, 4) ;
+
+        return
+            substr($value, 0, 0).'('.
+            substr($value, 0, 2).') '.
+            substr($value, 2, 5).'-'.
+            substr($value, 7, 4);
     }
 
     public function setBirthdayAttribute($value)
     {
-        $this->attributes['birthday'] = (!empty($value) ? $this->convertStringToDate($value) : null);
+        $this->attributes['birthday'] = (! empty($value) ? $this->convertStringToDate($value) : null);
     }
 
     public function getBirthdayAttribute($value)
@@ -207,12 +207,13 @@ class User extends Authenticatable
         if (empty($value)) {
             return null;
         }
+
         return \Carbon\Carbon::parse($value)->format('d/m/Y');
     }
 
     public function setZipcodeAttribute($value)
     {
-        $this->attributes['zipcode'] = (!empty($value) ? $this->clearField($value) : null);
+        $this->attributes['zipcode'] = (! empty($value) ? $this->clearField($value) : null);
     }
 
     public function getZipcodeAttribute($value)
@@ -221,14 +222,14 @@ class User extends Authenticatable
             return null;
         }
 
-        return substr($value, 0, 5) . '-' . substr($value, 5, 3);
+        return substr($value, 0, 5).'-'.substr($value, 5, 3);
     }
 
     public function setRgAttribute($value)
     {
-        $this->attributes['rg'] = (!empty($value) ? $this->clearField($value) : null);
+        $this->attributes['rg'] = (! empty($value) ? $this->clearField($value) : null);
     }
-    
+
     public function getRgAttribute($value)
     {
         if (empty($value)) {
@@ -236,9 +237,9 @@ class User extends Authenticatable
         }
 
         return
-            substr($value, 0, 2) . '.' .
-            substr($value, 2, 3) . '.' .
-            substr($value, 5, 3) . '-' .
+            substr($value, 0, 2).'.'.
+            substr($value, 2, 3).'.'.
+            substr($value, 5, 3).'-'.
             substr($value, 8, 1);
     }
 
@@ -256,15 +257,17 @@ class User extends Authenticatable
         if (empty($param)) {
             return null;
         }
-        list($day, $month, $year) = explode('/', $param);
-        return (new \DateTime($year . '-' . $month . '-' . $day))->format('Y-m-d');
+        [$day, $month, $year] = explode('/', $param);
+
+        return (new \DateTime($year.'-'.$month.'-'.$day))->format('Y-m-d');
     }
-    
+
     private function clearField(?string $param)
     {
         if (empty($param)) {
             return null;
         }
+
         return str_replace(['.', '-', '/', '(', ')', ' '], '', $param);
     }
 }

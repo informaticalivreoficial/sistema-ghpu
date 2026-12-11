@@ -3,11 +3,11 @@
 namespace App\Livewire\Dashboard\Companies;
 
 use App\Models\Company;
-use Livewire\Component;
-use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Livewire\Component;
+use Livewire\WithFileUploads;
 
 class CompanyForm extends Component
 {
@@ -16,20 +16,48 @@ class CompanyForm extends Component
     public ?Company $company = null;
 
     public $logo;
+
     public ?string $logoPath = null;
 
-    
-
     public ?string $social_name = null;
+
     public ?string $alias_name = null;
+
     public ?string $document_company = null;
+
     public ?string $document_company_secondary = null;
+
     public ?string $information = null;
+
     public ?string $status = null;
-    //Contact
-    public $phone, $cell_phone, $whatsapp, $email, $additional_email, $telegram;
-    //Address
-    public $zipcode = '', $street, $neighborhood, $city, $state, $complement, $number;
+
+    // Contact
+    public $phone;
+
+    public $cell_phone;
+
+    public $whatsapp;
+
+    public $email;
+
+    public $additional_email;
+
+    public $telegram;
+
+    // Address
+    public $zipcode = '';
+
+    public $street;
+
+    public $neighborhood;
+
+    public $city;
+
+    public $state;
+
+    public $complement;
+
+    public $number;
 
     protected function rules()
     {
@@ -46,6 +74,7 @@ class CompanyForm extends Component
     public function render()
     {
         $title = $this->company->exists ? 'Editar Empresa' : 'Cadastrar Empresa';
+
         return view('livewire.dashboard.companies.company-form')->with('title', $title);
     }
 
@@ -67,11 +96,11 @@ class CompanyForm extends Component
 
             // 🗑 Apaga logo antigo (se existir)
             if ($this->company->exists && $this->logoPath) {
-                Storage::disk('public')->delete($this->logoPath);
+                Storage::disk()->delete($this->logoPath);
             }
 
-            // 📦 Salva novo logo
-            $this->logoPath = $this->logo->store('company', 'public');
+            // 📦 Salva novo logo no disco default (R2)
+            $this->logoPath = $this->logo->store('company');
         }
 
         $data = [
@@ -115,14 +144,14 @@ class CompanyForm extends Component
         if (strlen($cep) === 8) {
             $response = Http::get("https://viacep.com.br/ws/{$cep}/json/")->json();
 
-            if (!isset($response['erro'])) {
+            if (! isset($response['erro'])) {
                 $this->street = $response['logradouro'] ?? '';
                 $this->neighborhood = $response['bairro'] ?? '';
                 $this->state = $response['uf'] ?? '';
                 $this->city = $response['localidade'] ?? '';
-                //$this->configData['complement'] = $response['complemento'] ?? '';
+                // $this->configData['complement'] = $response['complemento'] ?? '';
             } else {
-                $this->addError('zipcode', 'CEP não encontrado.'); 
+                $this->addError('zipcode', 'CEP não encontrado.');
             }
         }
     }
@@ -156,7 +185,7 @@ class CompanyForm extends Component
             return $this->logo->temporaryUrl();
         }
 
-        if ($this->logoPath && Storage::disk('public')->exists($this->logoPath)) {
+        if ($this->logoPath && Storage::disk()->exists($this->logoPath)) {
             return Storage::url($this->logoPath);
         }
 

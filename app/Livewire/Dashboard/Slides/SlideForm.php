@@ -13,27 +13,34 @@ class SlideForm extends Component
     public ?Slide $slide = null;
 
     public $title;
+
     public $link;
+
     public $target;
+
     public $view_title;
+
     public $content;
-    //public ?string $category = null;
+
+    // public ?string $category = null;
     public $expired_at;
+
     public $status;
+
     public $image;
 
     public bool $isEditing = false; // flag para simplificar no Blade
 
     public function render()
     {
-        return view('livewire.dashboard.slides.slide-form',[
+        return view('livewire.dashboard.slides.slide-form', [
             'titlee' => $this->isEditing ? 'Editar Banner' : 'Cadastrar Banner',
         ]);
     }
 
     public function mount(Slide $slide)
     {
-        $this->slide = $slide->exists ? $slide : new Slide();
+        $this->slide = $slide->exists ? $slide : new Slide;
 
         if ($slide->exists) {
             $this->isEditing = true; // Estamos editando
@@ -42,10 +49,10 @@ class SlideForm extends Component
             $this->content = $slide->content;
             $this->target = $slide->target;       // pega do banco
             $this->view_title = $slide->view_title; // pega do banco
-            //$this->category = $slide->category;
+            // $this->category = $slide->category;
             $this->expired_at = $slide->expired_at;
             $this->status = $slide->status;
-        } else {            
+        } else {
             $this->isEditing = false; // Estamos criando
         }
     }
@@ -59,7 +66,7 @@ class SlideForm extends Component
 
         // upload
         if ($this->image) {
-            $path = $this->image->store('slides', 'public');
+            $path = $this->image->store('slides');
             $this->slide->image = $path;
         }
 
@@ -68,7 +75,7 @@ class SlideForm extends Component
         $this->slide->target = $this->target;        // ✅ salvar corretamente
         $this->slide->view_title = $this->view_title; // ✅ salvar corretamente
         $this->slide->content = $this->content;
-        //$this->slide->category = $this->category;
+        // $this->slide->category = $this->category;
         $this->slide->expired_at = $this->expired_at;
         $this->slide->status = $this->status;
 
@@ -80,5 +87,4 @@ class SlideForm extends Component
             $this->dispatch('cadastrado');
         }
     }
-    
 }
