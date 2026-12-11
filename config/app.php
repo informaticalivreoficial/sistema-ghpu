@@ -18,9 +18,17 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    'logomarca_width'  => env('LOGOMARCA_GERENCIADOR_WIDTH', 447),
+    'logomarca_height' => env('LOGOMARCA_GERENCIADOR_HEIGHT', 155),
+    'metaimg_width' => env('METAIMG_WIDTH', 800),
+    'metaimg_height' => env('METAIMG_HEIGHT', 418),
+
     'desenvolvedor_url' => env('DESENVOLVEDOR_URL', 'https://informaticalivre.com.br'),
     'desenvolvedor_email' => env('DESENVOLVEDOR_EMAIL', 'suporte@informaticalivre.com.br'),
     'desenvolvedor_nome' => env('DESENVOLVEDOR', 'Informática Livre'),
+
+    'desenvolvedor_telefone' => env('DESENVOLVEDOR_TELEFONE', '(12) 99138-5030'),
+    'versao_sistema' => env('VERSAO_SISTEMA', '3.0'),
 
     /*
     |--------------------------------------------------------------------------
